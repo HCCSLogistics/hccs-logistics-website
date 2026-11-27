@@ -1,0 +1,45 @@
+# HCCS LOGISTICS website starter
+
+A Next.js 15 + Supabase + Resend implementation for the HCCS LOGISTICS public website, customer shipment lookup, quote enquiry form, and private administrator dashboard.
+
+## Included
+- Responsive corporate website with navy, white and gold styling.
+- Services, company overview, contact email and New York business hours.
+- Customer shipment lookup by HCCS tracking reference.
+- Quote request form that stores the request and emails `hccsdiplomatic@gmail.com` after email delivery is configured.
+- Password login for Supabase Auth users explicitly added to `admin_users`.
+- Admin dashboard to register shipments, generate tracking references and update shipment status/history.
+- Supabase SQL schema and row-level security policies.
+
+## Important launch prerequisites
+This project is a deployable codebase, not a live published website. No domain, hosting account, Supabase project, email provider account, or credentials have been connected from this chat. Do not advertise live tracking or quote submission until the setup and end-to-end tests below are complete.
+
+## Setup
+1. Install Node.js 20.9+.
+2. Run `npm install`.
+3. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
+4. Copy `.env.example` to `.env.local` and fill in the Supabase URL, anon key, service role key, Resend API key, verified sender address, and quote destination email.
+5. In Supabase Authentication, create the administrator user `hccsdiplomatic@gmail.com` and set a strong unique password privately.
+6. Add that Auth user's UUID to the admin roster using the Supabase SQL Editor:
+
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users where email = 'hccsdiplomatic@gmail.com'
+   on conflict (user_id) do nothing;
+   ```
+
+7. Verify a sending domain in Resend and set `EMAIL_FROM` to an address on that verified domain. Set `QUOTE_TO_EMAIL=hccsdiplomatic@gmail.com`.
+8. Run `npm run dev` and test `/`, `/quote`, `/track`, and `/admin`.
+9. Deploy the repository to Vercel, add the same environment variables to the production project, and connect `hccslogistics.com` after registering it with an accredited registrar.
+
+## Security notes
+- Never put `SUPABASE_SERVICE_ROLE_KEY` or `RESEND_API_KEY` in a `NEXT_PUBLIC_` variable or browser code.
+- Create the admin user through Supabase Auth; the email shown in the profile is not itself an account or password.
+- Only add trusted staff to `admin_users`. Remove their row and disable their Auth user immediately when access should end.
+- Configure Supabase backups, MFA for the admin account, strong passwords, monitoring, and rate limiting before production launch.
+- Quote requests contain personal contact information. Publish a privacy notice and retention policy before accepting real customer submissions.
+- Tracking references are generated with random suffixes; consider adding a customer verification step before exposing recipient-specific data. Keep the public tracking response limited to non-sensitive shipment details.
+- This is a manual-update tracking system. It does not receive live GPS or carrier scans.
+
+## Business wording
+The site describes HCCS LOGISTICS as New York-headquartered and lists the service categories supplied by the business owner. Confirm legal registration, licensing, insurance, actual service partners, operational coverage, and claims such as delivery guarantees before publishing those claims. The starter intentionally avoids invented phone numbers, street addresses, delivery promises, and carrier integrations.
